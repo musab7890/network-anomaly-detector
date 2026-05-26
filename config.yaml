@@ -1,0 +1,52 @@
+features:
+  - rsrp_dbm
+  - rsrq_db
+  - throughput_mbps
+  - packet_loss_pct
+  - latency_ms
+  - handover_success_rate
+  - connected_ues
+  - bler_pct
+
+preprocessing:
+  window_size: 60          # time steps per sequence
+  rolling_windows: [1, 5, 15]  # minutes for rolling stats
+  normalization: zscore
+
+detectors:
+  lstm_ae:
+    hidden_size: 64
+    num_layers: 2
+    epochs: 30
+    batch_size: 64
+    learning_rate: 0.001
+    threshold_percentile: 99
+
+  isolation_forest:
+    n_estimators: 200
+    contamination: 0.01
+    random_state: 42
+
+  cusum:
+    slack: 0.5             # allowance factor (k)
+    threshold: 5.0         # decision threshold (h)
+    warmup_steps: 60
+
+ensemble:
+  weights:
+    lstm_ae: 0.5
+    isolation_forest: 0.3
+    cusum: 0.2
+  min_detectors: 2         # minimum detectors needed to fire an alert
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  alert_history_size: 1000
+
+data:
+  synthetic:
+    num_cells: 50
+    days: 30
+    interval_seconds: 60
+    anomaly_rate: 0.01
