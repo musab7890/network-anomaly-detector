@@ -1,4 +1,5 @@
 .env
+LIQUID_GOLD.md
 __pycache__/
 *.pyc
 *.pyo
